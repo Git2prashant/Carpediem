@@ -1,4 +1,4 @@
-# Stilltime Focus for macOS
+# Carpediem for macOS
 
 This native macOS shell opens the same focus timer interface as `index.html`.
 The SwiftUI window hosts it in WebKit; session history and timer state are kept
@@ -10,7 +10,7 @@ From this directory run:
 
 ```sh
 ./build-app.sh
-open "build/Stilltime Focus.app"
+open "build/Carpediem.app"
 ```
 
 The build requires Swift 6 and the macOS SDK. The generated app is unsigned for

@@ -4,8 +4,8 @@
 <dict>
     <key>CFBundleExecutable</key><string>FocusMeasure</string>
     <key>CFBundleIdentifier</key><string>com.stilltime.focusmeasure</string>
-    <key>CFBundleName</key><string>Stilltime</string>
-    <key>CFBundleDisplayName</key><string>Stilltime Focus</string>
+    <key>CFBundleName</key><string>Carpediem</string>
+    <key>CFBundleDisplayName</key><string>Carpediem</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>1.0.0</string>
     <key>CFBundleVersion</key><string>1</string>

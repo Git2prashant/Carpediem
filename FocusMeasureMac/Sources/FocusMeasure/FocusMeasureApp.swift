@@ -9,11 +9,146 @@ private final class HeaderLayoutState: ObservableObject {
     @Published var interactiveRects: [CGRect] = []
 }
 
+@MainActor
+private final class StatusBarController: NSObject, ObservableObject {
+    private var statusItem: NSStatusItem?
+    private var statusHeaderItem: NSMenuItem?
+    private var tickTimer: Timer?
+    weak var webView: WKWebView?
+
+    private var isRunning = false
+    private var endsAtMs: Double = 0
+    private var remainingSec: Double = 0
+    private var sessionName = "Focus session"
+    private var lastTitle = ""
+    private var lastRunning: Bool?
+
+    private func ensureStatusItem() -> NSStatusItem {
+        if let existing = statusItem {
+            return existing
+        }
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        item.autosaveName = "StilltimeStatusBarTimer"
+        item.isVisible = false
+
+        let menu = NSMenu()
+        let header = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+        header.isEnabled = false
+        menu.addItem(header)
+        menu.addItem(NSMenuItem.separator())
+
+        let openItem = NSMenuItem(title: "Show Carpediem Window", action: #selector(showMainWindow), keyEquivalent: "")
+        openItem.target = self
+        menu.addItem(openItem)
+
+        let hideItem = NSMenuItem(title: "Hide from Status Bar", action: #selector(hideFromStatusBar), keyEquivalent: "")
+        hideItem.target = self
+        menu.addItem(hideItem)
+
+        item.menu = menu
+        statusItem = item
+        statusHeaderItem = header
+        return item
+    }
+
+    func update(visible: Bool, running: Bool, endsAtMs: Double, remainingSec: Double, name: String) {
+        guard visible else {
+            hide()
+            return
+        }
+
+        self.isRunning = running
+        self.endsAtMs = endsAtMs
+        self.remainingSec = remainingSec
+        self.sessionName = name
+
+        let item = ensureStatusItem()
+
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let labelName = trimmedName.isEmpty ? "Focus session" : trimmedName
+        statusHeaderItem?.title = "\(running ? "Focusing" : "Paused"): \(labelName)"
+
+        refreshButton()
+        item.isVisible = true
+
+        tickTimer?.invalidate()
+        tickTimer = nil
+        if running {
+            let t = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
+                Task { @MainActor [weak self] in
+                    self?.refreshButton()
+                }
+            }
+            RunLoop.main.add(t, forMode: .common)
+            tickTimer = t
+        }
+    }
+
+    func hide() {
+        tickTimer?.invalidate()
+        tickTimer = nil
+        statusItem?.isVisible = false
+        lastTitle = ""
+        lastRunning = nil
+    }
+
+    private func refreshButton() {
+        guard let button = statusItem?.button else { return }
+        let left: Int
+        if isRunning {
+            let nowMs = Date().timeIntervalSince1970 * 1000.0
+            left = max(0, Int(ceil((endsAtMs - nowMs) / 1000.0)))
+        } else {
+            left = max(0, Int(remainingSec))
+        }
+
+        let h = left / 3600
+        let m = (left % 3600) / 60
+        let s = left % 60
+        let formatted = h > 0
+            ? String(format: "%02d:%02d:%02d", h, m, s)
+            : String(format: "%02d:%02d", m, s)
+
+        if lastRunning != isRunning {
+            let symbolName = isRunning ? "timer" : "pause.circle"
+            let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .medium)
+            if let img = NSImage(systemSymbolName: symbolName, accessibilityDescription: "Carpediem")?.withSymbolConfiguration(config) {
+                img.isTemplate = true
+                button.image = img
+                button.imagePosition = .imageLeading
+            }
+            lastRunning = isRunning
+        }
+
+        if lastTitle != formatted {
+            let attrs: [NSAttributedString.Key: Any] = [
+                .font: NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .medium)
+            ]
+            button.attributedTitle = NSAttributedString(string: " \(formatted)", attributes: attrs)
+            lastTitle = formatted
+        }
+    }
+
+    @objc private func showMainWindow() {
+        NSApp.activate(ignoringOtherApps: true)
+        NSApp.windows.first?.makeKeyAndOrderFront(nil)
+    }
+
+    @objc private func hideFromStatusBar() {
+        hide()
+        Task { @MainActor in
+            _ = try? await self.webView?.evaluateJavaScript("window.setStatusBarEnabled && window.setStatusBarEnabled(false);")
+        }
+    }
+}
+
 @main
 struct FocusMeasureApp: App {
+    @StateObject private var statusBar = StatusBarController()
+
     var body: some Scene {
         WindowGroup {
-            FocusWindow()
+            FocusWindow(statusBar: statusBar)
                 .frame(minWidth: 760, minHeight: 680)
                 .ignoresSafeArea()
         }
@@ -23,9 +158,9 @@ struct FocusMeasureApp: App {
         .commands {
             CommandGroup(replacing: .newItem) {}
             CommandGroup(replacing: .appInfo) {
-                Button("About Stilltime Focus") {
+                Button("About Carpediem") {
                     NSApp.orderFrontStandardAboutPanel(options: [
-                        .applicationName: "Stilltime Focus",
+                        .applicationName: "Carpediem",
                         .applicationVersion: "1.0.0",
                         .version: "Focus timer and session dashboard"
                     ])
@@ -36,11 +171,12 @@ struct FocusMeasureApp: App {
 }
 
 private struct FocusWindow: View {
+    @ObservedObject var statusBar: StatusBarController
     @StateObject private var layoutState = HeaderLayoutState()
 
     var body: some View {
         ZStack(alignment: .top) {
-            FocusWebView(layoutState: layoutState)
+            FocusWebView(layoutState: layoutState, statusBar: statusBar)
                 .ignoresSafeArea()
 
             WindowDragArea(layoutState: layoutState)
@@ -120,6 +256,7 @@ private final class FocusWKWebView: WKWebView {
 
 private struct FocusWebView: NSViewRepresentable {
     let layoutState: HeaderLayoutState
+    let statusBar: StatusBarController
 
     func makeNSView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
@@ -128,11 +265,13 @@ private struct FocusWebView: NSViewRepresentable {
         let contentController = WKUserContentController()
         contentController.add(context.coordinator, name: "dragLayout")
         contentController.add(context.coordinator, name: "notify")
+        contentController.add(context.coordinator, name: "statusBar")
         configuration.userContentController = contentController
 
         let webView = FocusWKWebView(frame: .zero, configuration: configuration)
         webView.setValue(false, forKey: "drawsBackground")
         context.coordinator.webView = webView
+        statusBar.webView = webView
         webView.navigationDelegate = context.coordinator
 
         if let page = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Web") {
@@ -146,16 +285,18 @@ private struct FocusWebView: NSViewRepresentable {
     func updateNSView(_ nsView: WKWebView, context: Context) {}
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(layoutState: layoutState)
+        Coordinator(layoutState: layoutState, statusBar: statusBar)
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler, UNUserNotificationCenterDelegate {
         weak var webView: WKWebView?
         let layoutState: HeaderLayoutState
+        let statusBar: StatusBarController
         private var pageLoaded = false
 
-        init(layoutState: HeaderLayoutState) {
+        init(layoutState: HeaderLayoutState, statusBar: StatusBarController) {
             self.layoutState = layoutState
+            self.statusBar = statusBar
             super.init()
             let center = UNUserNotificationCenter.current()
             center.delegate = self
@@ -197,6 +338,37 @@ private struct FocusWebView: NSViewRepresentable {
         }
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+            if message.name == "statusBar" {
+                let dict = message.body as? [String: Any] ?? [:]
+                let visible = dict["visible"] as? Bool ?? false
+                let running = dict["running"] as? Bool ?? false
+                let endsAtMs = (dict["endsAt"] as? NSNumber)?.doubleValue ?? 0
+                let remainingSec = (dict["remaining"] as? NSNumber)?.doubleValue ?? 0
+                let name = dict["name"] as? String ?? "Focus session"
+                if Thread.isMainThread {
+                    MainActor.assumeIsolated {
+                        self.statusBar.update(
+                            visible: visible,
+                            running: running,
+                            endsAtMs: endsAtMs,
+                            remainingSec: remainingSec,
+                            name: name
+                        )
+                    }
+                } else {
+                    DispatchQueue.main.async {
+                        self.statusBar.update(
+                            visible: visible,
+                            running: running,
+                            endsAtMs: endsAtMs,
+                            remainingSec: remainingSec,
+                            name: name
+                        )
+                    }
+                }
+                return
+            }
+
             if message.name == "notify" {
                 let dict = message.body as? [String: Any] ?? [:]
 
@@ -241,7 +413,7 @@ private struct FocusWebView: NSViewRepresentable {
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             pageLoaded = true
-            webView.evaluateJavaScript("window.reportHeaderLayout && window.reportHeaderLayout();")
+            webView.evaluateJavaScript("window.reportHeaderLayout && window.reportHeaderLayout(); window.syncStatusBar && window.syncStatusBar(true);")
         }
     }
 }

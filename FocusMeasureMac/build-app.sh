@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
-APP="$ROOT/build/Stilltime Focus.app"
+APP="$ROOT/build/Carpediem.app"
 CONTENTS="$APP/Contents"
 RESOURCES="$CONTENTS/Resources"
 

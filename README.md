@@ -5,8 +5,6 @@ A local-first focus timer and session analytics app available as both a **zero-d
 ---
 
 ## Features
-![Carpediem Demo](assets/demo.gif)
-
 ### Overview & Focus Timer
 ![Overview](assets/Overview.png)
 * **Flexible Focus Sessions**: Quick presets (`15m`, `25m`, `30m`, `45m`, `60m`) or custom hours/minutes.

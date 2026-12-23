@@ -8,13 +8,13 @@ A local-first focus timer and session analytics app available as both a **zero-d
 ![Carpediem Demo](assets/demo.gif)
 
 ### Overview & Focus Timer
-![Overview](assets/overview.jpg)
+![Overview](assets/Overview.png)
 * **Flexible Focus Sessions**: Quick presets (`15m`, `25m`, `30m`, `45m`, `60m`) or custom hours/minutes.
 * **Focus Intent & Topic Cards**: Tag each session with a topic (e.g., `DSA`, `Development`, `Reading`) or create reusable **Focus Routines & Templates**.
 * **Today & Weekly Stats**: Live tracking of focused time today, completed session count, weekly total, and daily average.
 
 ### Sessions — Focus Heatmap
-![Sessions Heatmap](assets/sessions.jpg)
+![Heatmap](assets/Heatmap.png)
 * **Squarified Treemap Visualization**: Every topic and session is sized proportionally to the time invested.
 * **Two View Modes**:
   * **Topics & Sessions**: Nested treemap grouping sessions inside their topic blocks.
@@ -23,12 +23,12 @@ A local-first focus timer and session analytics app available as both a **zero-d
 * **JSON Backup**: Export and import your full session history (`carpediem-backup-*.json`).
 
 ### Insights
-![Insights](assets/insights.jpg)
+![Insights](assets/Insights.png)
 * **Focus Progression Chart**: Interactive spline area chart across `Week`, `Month`, `Last month`, and `All time` with hover crosshairs and day-over-day deltas.
 * **When You Focus Best**: Breaks down your focus across 6 time-of-day windows (`Early Morning` through `Late Night`) and highlights your peak productivity window.
 
 ### Trends
-![Trends](assets/trends.jpg)
+![Trends](assets/Trends.png)
 * **Time Spent by Card**: Interactive donut chart and breakdown list by topic.
 * **Period Comparisons**: Compare today vs. yesterday, this week vs. last week, and this month vs. last month.
 * **Baseline & Week-over-Week Charts**: Daily focus bars against your 7-day/monthly average baseline, plus side-by-side daily comparison against the previous week.

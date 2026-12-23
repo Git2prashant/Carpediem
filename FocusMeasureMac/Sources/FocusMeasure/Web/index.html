@@ -128,6 +128,35 @@ body.dark .pie-slice{stroke:#162217}
 .pie-slice.active-slice{opacity:1;filter:brightness(1.15) drop-shadow(0 2px 8px rgba(0,0,0,0.22));stroke-width:3.2}
 body.dark .pie-slice.active-slice{opacity:1;filter:brightness(1.22) drop-shadow(0 2px 10px rgba(0,0,0,0.55));stroke-width:3.2}
 .pie-slice.dimmed-slice{opacity:0.36;filter:saturate(70%)}
+.heatmap-card{padding:22px 24px}
+.heatmap-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.heatmap-head-left h3{margin:0;font-size:15px;font-weight:650}
+.heatmap-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.heatmap-wrap{position:relative;width:100%;height:520px;border-radius:13px;overflow:hidden;background:rgba(0,0,0,0.03);border:1px solid var(--line);user-select:none}
+body.dark .heatmap-wrap{background:#0f1711;border-color:#253025}
+.hm-group{position:absolute;box-sizing:border-box;border:1px solid rgba(36,92,67,0.16);background:rgba(255,255,255,0.28);border-radius:6px;overflow:hidden;transition:border-color .15s ease,box-shadow .15s ease}
+body.dark .hm-group{border-color:#263628;background:#121c14}
+.hm-group:hover{border-color:var(--green);box-shadow:0 0 0 1.5px var(--green);z-index:8}
+body.dark .hm-group:hover{border-color:#72b88c;box-shadow:0 0 0 1.5px #72b88c;z-index:8}
+.hm-group-hdr{height:22px;padding:0 7px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px;font-weight:700;color:var(--ink);background:rgba(255,255,255,0.55);border-bottom:1px solid rgba(36,92,67,0.12);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-0.1px}
+body.dark .hm-group-hdr{background:#162218;color:#d6e6d6;border-bottom-color:#233225}
+.hm-group-hdr:hover{color:var(--green)}
+body.dark .hm-group-hdr:hover{color:#72b88c}
+.hm-group-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-group-meta{font-size:9.5px;font-weight:600;color:var(--muted);flex-shrink:0}
+.hm-tile{position:absolute;box-sizing:border-box;border:1px solid rgba(255,255,255,0.65);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3px;cursor:pointer;overflow:hidden;transition:filter .15s ease,box-shadow .15s ease,border-color .15s ease}
+body.dark .hm-tile{border-color:rgba(14,20,16,0.8)}
+.hm-tile:hover{filter:brightness(1.08);border-color:#245c43;z-index:12;box-shadow:inset 0 0 0 2px #245c43,0 0 0 1.5px #245c43}
+body.dark .hm-tile:hover{filter:brightness(1.16);border-color:#9ce0b2;z-index:12;box-shadow:inset 0 0 0 2px #9ce0b2,0 0 0 1.5px #9ce0b2}
+.hm-tile-title{font-weight:700;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;letter-spacing:-0.2px}
+.hm-tile-sub{font-weight:600;opacity:0.86;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.heatmap-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:14px}
+.heatmap-legend{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted);font-weight:600}
+.hm-legend-bar{display:flex;height:9px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+body.dark .hm-legend-bar{border-color:#253025}
+.hm-legend-seg{width:26px;height:100%}
+.hm-detail-list{max-height:340px;overflow-y:auto;margin-top:12px;padding-right:4px}
+@media(max-width:800px){.heatmap-wrap{height:440px}}
 .pie-center-label{font-size:9.5px;font-weight:750;letter-spacing:1.2px;fill:var(--muted);text-transform:uppercase}
 .pie-center-value{font-size:22px;font-weight:800;letter-spacing:-0.5px;fill:var(--ink);font-variant-numeric:tabular-nums}
 body.dark .pie-center-value{fill:#ffffff}
@@ -154,21 +183,204 @@ body.dark .trend-pie-item-pct{color:#72b88c}
 <main class="views">
 <section class="view active" id="overviewView" role="tabpanel"><section class="hero"><div><div class="eyebrow">YOUR SPACE TO FOCUS</div><h1>Make today count.</h1><p>A little focus goes a long way. You’ve got this.</p></div><div class="datepill"><span>◷</span><span id="dateLabel"></span></div></section>
 <section class="grid"><article class="card timer-card"><div class="cardtop"><span class="cardtitle">Focus timer</span><span class="tag" id="timerStatus">READY WHEN YOU ARE</span></div><div class="timer-body"><div class="timer-label" id="timerLabel">A fresh start, whenever you’re ready</div><div class="clock" id="clock">25:00</div><div class="timer-hint" id="timerHint">Choose what to focus on, then settle into your work.</div><div class="timer-controls"><button class="startbtn" id="startBtn"><span>▶</span> Start focusing</button><button class="secondary" id="resetBtn">Reset</button></div><div class="timer-footer-row"><select id="duration" style="display:none"><option value="25">25 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="custom">Custom…</option></select><button class="notif-toggle-pill active" id="notifCardToggle" type="button" title="Timer completion notification: ON (Click to mute)"><span class="notif-pill-bell">🔔</span><span class="notif-pill-label">Alert: ON</span><span class="notif-toggle-switch"><span class="notif-toggle-knob"></span></span></button><button class="notif-toggle-pill active" id="statusBarToggle" type="button" style="display:none" title="Timer in macOS status bar: ON (Click to hide)"><span class="notif-pill-bell">◷</span><span class="notif-pill-label">Status bar: ON</span><span class="notif-toggle-switch"><span class="notif-toggle-knob"></span></span></button></div></div></article><aside class="side"><article class="card statcard"><div class="stathead"><span>Focused today</span></div><div class="statvalue" id="todayStat">0m</div><div class="statfoot"><span class="positive" id="todaySessions">0 sessions</span> completed today</div></article><article class="card statcard"><div class="stathead"><span>This week</span></div><div class="statvalue" id="weekStat">0h 0m</div><div class="statfoot"><span id="weeklyAvg">0m</span> daily average · <span id="weekCount">0 sessions</span></div></article></aside></section><section class="card lowercard templates-card" style="margin-top:20px;padding:22px 25px"><div class="lowerhead"><div><h3 style="font-size:15px;font-weight:650">Focus Routines & Templates</h3><p class="chartsub">Start a pre-configured focus block or create your own custom routine.</p></div><button class="secondary small-action" id="newTemplateBtn" type="button">+ New routine</button></div><div class="template-chips-grid" id="templatesGrid"></div></section></section>
-<section class="view" id="sessionsView" role="tabpanel"><section class="page-heading"><div class="eyebrow">YOUR FOCUS HISTORY</div><h1>Sessions</h1><p>Every focused stretch, saved by date.</p></section><section class="session-layout"><article class="card lowercard session-history"><div class="lowerhead"><div><h3>All sessions</h3><p class="chartsub">Your completed focus time, newest first.</p></div><div class="session-tools"><span class="tag" id="sessionTotal">0 sessions</span><button class="secondary small-action" id="exportBackup">Export backup</button><button class="secondary small-action" id="importBackup">Import backup</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div></div><div class="category-breakdown-card" id="categoryBreakdownCard" style="display:none"></div><div id="sessionList"></div></article><article class="card lowercard week-card"><div class="lowerhead"><h3>This week</h3><span class="chartsub" id="weekRange"></span></div><div id="weekBars"></div></article></section></section>
+<section class="view" id="sessionsView" role="tabpanel"><section class="page-heading"><div class="eyebrow">YOUR FOCUS MAP</div><h1>Sessions</h1><p>Every focused stretch, sized by time invested.</p></section><article class="card heatmap-card"><div class="heatmap-head"><div class="heatmap-head-left"><h3>Focus Heatmap</h3><p class="chartsub" id="heatmapSub">Proportional treemap of your topics and sessions. Click any block to inspect.</p></div><div class="heatmap-controls"><div class="seg" id="heatmapModeSeg"><button class="sel" data-hmode="nested">Topics &amp; Sessions</button><button data-hmode="topics">Topics</button></div><div class="seg" id="heatmapPeriodSeg"><button class="sel" data-hperiod="all">All time</button><button data-hperiod="month">Month</button><button data-hperiod="week">Week</button><button data-hperiod="today">Today</button></div><span class="tag" id="sessionTotal">0 sessions</span><button class="secondary small-action" id="exportBackup">Export backup</button><button class="secondary small-action" id="importBackup">Import backup</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div></div><div class="heatmap-wrap" id="heatmapContainer"></div><div class="heatmap-footer"><div class="heatmap-legend"><span>Shorter</span><div class="hm-legend-bar" id="hmLegendBar"></div><span>Longer focus</span></div><span class="chartsub" id="heatmapSummary"></span></div></article></section>
 <section class="view" id="insightsView" role="tabpanel"><section class="page-heading"><div class="eyebrow">SEE YOUR MOMENTUM</div><h1>Insights</h1><p>Patterns that help you make your time count.</p></section><section class="insight-stats"><article class="card statcard"><div class="stathead"><span>Today</span></div><div class="statvalue" id="insightTodayStat">0m</div><div class="statfoot" id="insightTodayFoot">0 sessions completed today</div></article><article class="card statcard"><div class="stathead"><span>Daily average</span></div><div class="statvalue" id="avgStat">0m</div><div class="statfoot" id="avgFoot">across days with focus sessions</div></article><article class="card statcard"><div class="stathead"><span id="periodStatLabel">This week</span></div><div class="statvalue" id="periodStatVal">0h 0m</div><div class="statfoot" id="periodStatFoot">0 sessions completed</div></article></section><section class="card chartcard" id="chartSection"><div class="charthead"><div><div class="charttitle" id="chartTitle">Your week, in focus</div><div class="chartsub" id="chartSub">A little progress, every day.</div></div><div class="seg" id="insightsPeriodSeg"><button class="sel" data-period="week">Week</button><button data-period="month">Month</button><button data-period="lastMonth">Last month</button><button data-period="all">All time</button></div></div><div class="chart"><svg id="chartSvg"></svg></div><div class="chartlabels" id="chartLabels"></div></section><section class="card lowercard" id="daytimeFocusCard" style="margin-top:20px;padding:24px 26px"><div class="lowerhead"><div><h3 style="font-size:16px;font-weight:650">When you focus best</h3><p class="chartsub" id="peakSummaryText">Your focus distribution by time of day.</p></div><span id="peakBadge" class="tag" style="font-weight:700;letter-spacing:0.4px">ANALYZING RHYTHM</span></div><div class="daytime-grid" id="daytimeGrid"></div><div class="daytime-coach" id="daytimeCoach"><div><strong id="coachTitle">Peak productivity rhythm</strong><div id="coachText" style="color:var(--muted);font-size:11px;margin-top:3px">Click or hover over any time interval to inspect your focus habits.</div></div><div id="coachStats" style="text-align:right;flex-shrink:0"></div></div></section></section>
 <section class="view" id="trendsView" role="tabpanel"><section class="page-heading"><div class="eyebrow">TRACK YOUR GROWTH</div><h1>Trends</h1><p>See how your focus is building over time.</p></section><section class="card chartcard" style="margin-top:20px;margin-bottom:24px;padding-bottom:22px" id="trendsCardSection"><div class="charthead"><div><div class="charttitle">Time spent by card</div><div class="chartsub" id="trendsCardBreakdownSub">Total focus hours invested in each topic and project.</div></div><div class="seg trends-card-seg" id="trendsCardSeg"><button class="sel" data-cperiod="all">All time</button><button data-cperiod="month">This month</button><button data-cperiod="week">This week</button></div></div><div id="trendsCardContent"></div></section><section class="insight-stats"><article class="card statcard"><div class="stathead"><span>vs yesterday</span></div><div class="statvalue" id="dayTrendVal">—</div><div class="statfoot" id="dayTrendFoot"></div></article><article class="card statcard"><div class="stathead"><span>vs last week</span></div><div class="statvalue" id="weekTrendVal">—</div><div class="statfoot" id="weekTrendFoot"></div></article><article class="card statcard"><div class="stathead"><span>vs last month</span></div><div class="statvalue" id="monthTrendVal">—</div><div class="statfoot" id="monthTrendFoot"></div></article></section><section class="card chartcard" style="margin-top:20px" id="trendsChartSection"><div class="charthead"><div><div class="charttitle" id="neonGraphTitle">Daily focus vs 7-day average</div><div class="chartsub" id="neonGraphSub">Bars show daily focus time. Dashed line marks your baseline average.</div></div><div class="seg telemetry-seg"><button class="sel" data-tperiod="week">Week</button><button data-tperiod="month">Month</button></div></div><div class="chart"><svg id="neonGraphSvg"></svg></div><div class="chartlabels" id="neonChartLabels"></div><div class="daytime-coach" id="neonCaptionBox" style="margin-top:16px;cursor:default"><div><strong id="neonCaptionTitle">Baseline Velocity Analysis</strong><div id="neonCaptionText" style="color:var(--muted);font-size:11px;margin-top:3px">Hover over any bar to inspect daily focus habits.</div></div><div id="neonCaptionStats" style="text-align:right;flex-shrink:0"></div></div></section><section class="card chartcard" style="margin-top:20px" id="weekCompSection"><div class="charthead"><div><div class="charttitle">Week comparison</div><div class="chartsub" id="weekCompLabel">Daily focus comparison between current and previous week.</div></div><div class="trends-legend"><span><span class="legend-pip" style="background:#aab89a"></span>Last week</span><span><span class="legend-pip" style="background:var(--green)"></span>This week</span></div></div><div class="chart"><svg id="weekCompSvg"></svg></div><div class="chartlabels" id="weekCompLabels"></div><div class="daytime-coach" id="weekCompCaptionBox" style="margin-top:16px;cursor:default"><div><strong id="weekCompCaptionTitle">Weekly Output Comparison</strong><div id="weekCompCaptionText" style="color:var(--muted);font-size:11px;margin-top:3px">Hover over any day to compare output against last week.</div></div><div id="weekCompCaptionStats" style="text-align:right;flex-shrink:0"></div></div></section></section>
 </main>
 <div id="chartTooltip" class="chart-tooltip"></div>
 </div><div class="toast" id="toast"></div><div class="modalbg" id="modalBg"><div class="modal custom-timer-modal"><button class="modal-close" id="closeCustom" aria-label="Close">×</button><h2>Choose your focus time</h2><p>Set hours and minutes for your focus session. You can pause or stop early anytime.</p><div class="custom-time-pickers"><div class="time-picker-col"><label for="customHours">Hours</label><div class="picker-stepper"><input id="customHours" type="number" min="0" max="12" value="0" placeholder="0"><span class="picker-unit">hr</span></div></div><span class="picker-colon">:</span><div class="time-picker-col"><label for="customMins">Minutes</label><div class="picker-stepper"><input id="customMins" type="number" min="0" max="59" value="45" placeholder="45"><span class="picker-unit">min</span></div></div></div><div class="custom-presets"><button type="button" class="preset-btn" data-h="0" data-m="25">25m</button><button type="button" class="preset-btn" data-h="0" data-m="45">45m</button><button type="button" class="preset-btn" data-h="1" data-m="0">1h</button><button type="button" class="preset-btn" data-h="1" data-m="30">1h 30m</button><button type="button" class="preset-btn" data-h="2" data-m="0">2h</button></div><div class="custom-summary" id="customSummary">Total focus time: <strong>45 mins</strong></div><div class="modal-actions"><button class="secondary" id="cancelCustom">Cancel</button><button class="startbtn" id="saveCustom">Use this time</button></div></div></div><div class="modalbg" id="templateModalBg"><div class="modal custom-timer-modal"><button class="modal-close" id="closeTemplateModal" aria-label="Close">×</button><h2>Create focus routine</h2><p>Set a custom duration and name to quickly start this routine anytime.</p><div style="margin-top:14px"><label style="display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px" for="templateNameInput">Routine Name</label><input id="templateNameInput" type="text" placeholder="e.g. Deep Work Sprint" style="margin:0 0 12px"></div><div><label style="display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px" for="templateDescInput">Focus Tag / Intent (Optional)</label><input id="templateDescInput" type="text" placeholder="e.g. Deep research, coding, writing" style="margin:0 0 12px"></div><div class="custom-time-pickers" style="margin:10px 0 14px"><div class="time-picker-col"><label for="templateHours">Hours</label><div class="picker-stepper"><input id="templateHours" type="number" min="0" max="12" value="1" placeholder="1"><span class="picker-unit">hr</span></div></div><span class="picker-colon">:</span><div class="time-picker-col"><label for="templateMins">Minutes</label><div class="picker-stepper"><input id="templateMins" type="number" min="0" max="59" value="0" placeholder="0"><span class="picker-unit">min</span></div></div></div><div class="custom-presets" style="margin-bottom:12px"><button type="button" class="preset-btn tpl-preset" data-h="0" data-m="25">25m</button><button type="button" class="preset-btn tpl-preset" data-h="0" data-m="45">45m</button><button type="button" class="preset-btn tpl-preset" data-h="1" data-m="0">1h</button><button type="button" class="preset-btn tpl-preset" data-h="1" data-m="30">1h 30m</button><button type="button" class="preset-btn tpl-preset" data-h="2" data-m="0">2h</button></div><div class="custom-summary" id="tplSummary" style="margin-bottom:16px">Total focus time: <strong>1 hr</strong></div><div class="modal-actions"><button class="secondary" id="cancelTemplateBtn">Cancel</button><button class="startbtn" id="saveTemplateBtn">Save routine</button></div></div></div><div class="modalbg" id="focusIntentModalBg"><div class="modal focus-intent-modal"><button class="modal-close" id="closeFocusIntent" aria-label="Close">×</button><h2>What are you focusing on?</h2><p>Choose or create a focus category to see where you invest your time.</p><div class="intent-input-wrap"><input id="focusIntentInput" type="text" placeholder="e.g. DSA, Development, Guitar..." autocomplete="off"></div><div class="intent-cards-section"><div class="intent-cards-header"><span>Suggested &amp; Saved Cards</span><button type="button" class="intent-add-toggle-btn" id="toggleAddCardBtn">+ New card</button></div><div class="intent-new-card-row" id="intentNewCardRow" style="display:none"><input id="newCardNameInput" type="text" placeholder="Card name (e.g. Reading, Math...)" maxlength="28"><button type="button" class="secondary small-action" id="saveNewCardBtn">Add</button><button type="button" class="intent-cancel-mini-btn" id="cancelNewCardBtn">Cancel</button></div><div class="intent-cards-grid" id="intentCardsGrid"></div></div><div class="intent-duration-section"><div class="intent-duration-header"><span>Session length</span><span class="intent-duration-cur" id="intentDurationDisplay">25 mins</span></div><div class="intent-duration-chips" id="intentDurationChips"><button type="button" class="intent-dur-chip" data-mins="15">15m</button><button type="button" class="intent-dur-chip" data-mins="25">25m</button><button type="button" class="intent-dur-chip" data-mins="30">30m</button><button type="button" class="intent-dur-chip" data-mins="45">45m</button><button type="button" class="intent-dur-chip" data-mins="60">60m</button><button type="button" class="intent-dur-chip" data-mins="custom" id="intentCustomDurBtn">Custom…</button></div></div><div class="modal-actions" style="margin-top:22px"><button class="secondary" id="skipIntentBtn" type="button">Quick Start</button><button class="startbtn" id="confirmIntentBtn" type="button"><span>▶</span> Start focusing</button></div></div></div>
+<div class="modalbg" id="hmDetailModalBg"><div class="modal custom-timer-modal"><button class="modal-close" id="closeHmDetail" aria-label="Close">×</button><h2 id="hmDetailTitle">Topic</h2><p id="hmDetailSub"></p><div class="hm-detail-list" id="hmDetailList"></div><div class="modal-actions" style="margin-top:16px"><button class="startbtn" id="doneHmDetail" type="button">Close</button></div></div></div>
 <script>
 const $=id=>document.getElementById(id), key='stilltime.sessions.v1',timerKey='stilltime.timer.v1';let sessions=JSON.parse(localStorage.getItem(key)||'[]'),timer=JSON.parse(localStorage.getItem(timerKey)||'null'),tick=null,period='week',customDuration=Number(localStorage.getItem('stilltime.custom_duration.v1'))||40;
 const pad=n=>String(n).padStart(2,'0'),todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`},dateKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,startOfWeek=d=>{let n=new Date(d);n.setHours(0,0,0,0);n.setDate(n.getDate()-(n.getDay()+6)%7);return n},fmtTime=s=>{let h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m`},fmtClock=s=>{let h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return h>0?`${pad(h)}:${pad(m)}:${pad(sec)}`:`${pad(m)}:${pad(sec)}`},esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function getDurationMins(){let v=$('duration').value;return v==='custom'?customDuration:(Number(v)||25)}function updateCustomOptionLabel(){let opt=$('duration').querySelector('option[value="custom"]');if(opt)opt.textContent=customDuration>=60?`Custom (${fmtTime(customDuration*60)})…`:`Custom (${customDuration}m)…`}
 function save(){localStorage.setItem(key,JSON.stringify(sessions))}function daySessions(k){return sessions.filter(s=>s.date===k)}function daySeconds(k){return daySessions(k).reduce((a,s)=>a+s.duration,0)}function completedToday(){return daySessions(todayKey())}function persistTimer(){timer?localStorage.setItem(timerKey,JSON.stringify(timer)):localStorage.removeItem(timerKey)}
-function initDates(){let d=new Date();$('topDate').textContent=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('dateLabel').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});let w=startOfWeek(d),e=new Date(w);e.setDate(e.getDate()+6);$('weekRange').textContent=`${w.toLocaleDateString(undefined,{month:'short',day:'numeric'})} – ${e.toLocaleDateString(undefined,{month:'short',day:'numeric'})}`}
+function initDates(){let d=new Date();$('topDate').textContent=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('dateLabel').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});let w=startOfWeek(d),e=new Date(w);e.setDate(e.getDate()+6);if($('weekRange'))$('weekRange').textContent=`${w.toLocaleDateString(undefined,{month:'short',day:'numeric'})} – ${e.toLocaleDateString(undefined,{month:'short',day:'numeric'})}`}
 function renderStats(){let now=new Date(),tk=todayKey(),tc=completedToday().length,ts=daySeconds(tk),w=startOfWeek(now),we=new Date(w);we.setDate(we.getDate()+7);let ws=sessions.filter(s=>{let d=new Date(s.date+'T00:00:00');return d>=w&&d<we}),total=ws.reduce((a,s)=>a+s.duration,0);$('todayStat').textContent=fmtTime(ts);$('todaySessions').textContent=`${tc} ${tc===1?'session':'sessions'}`;$('weekStat').textContent=`${Math.floor(total/3600)}h ${Math.floor(total%3600/60)}m`;$('weeklyAvg').textContent=fmtTime(Math.round(total/7));$('weekCount').textContent=`${ws.length} ${ws.length===1?'session':'sessions'}`;if($('insightTodayStat')){$('insightTodayStat').textContent=fmtTime(ts);$('insightTodayFoot').innerHTML=`<span class="positive">${tc} ${tc===1?'session':'sessions'}</span> completed today`}let mk=`${now.getFullYear()}-${pad(now.getMonth()+1)}`,ms=sessions.filter(s=>s.date.startsWith(mk));let pm=now.getMonth()===0?11:now.getMonth()-1,py=now.getMonth()===0?now.getFullYear()-1:now.getFullYear(),lmk=`${py}-${pad(pm+1)}`,lms=sessions.filter(s=>s.date.startsWith(lmk));let pSessions=ws,pTitle='This week',pDesc='this week';if(period==='month'){pSessions=ms;pTitle=now.toLocaleDateString(undefined,{month:'long'});pDesc='this month'}else if(period==='lastMonth'){pSessions=lms;pTitle=new Date(py,pm,1).toLocaleDateString(undefined,{month:'long'})+' (Last month)';pDesc='last month'}else if(period==='all'){pSessions=sessions;pTitle='All time';pDesc='all time'}let pt=pSessions.reduce((a,s)=>a+s.duration,0),pDays=new Set(pSessions.map(s=>s.date)).size;let allTotal=sessions.reduce((a,s)=>a+s.duration,0),allDays=new Set(sessions.map(s=>s.date)).size;if(pDays>0){$('avgStat').textContent=fmtTime(Math.round(pt/pDays));$('avgFoot').textContent=`across ${pDays} active ${pDays===1?'day':'days'} (${pDesc})`}else if(allDays>0){$('avgStat').textContent=fmtTime(Math.round(allTotal/allDays));$('avgFoot').textContent=`overall across ${allDays} active ${allDays===1?'day':'days'}`}else{$('avgStat').textContent='0m';$('avgFoot').textContent='across days with focus sessions'}$('periodStatLabel').textContent=pTitle;$('periodStatVal').textContent=fmtTime(pt);$('periodStatFoot').textContent=`${pSessions.length} ${pSessions.length===1?'session':'sessions'} completed`}
 function friendlySessionDate(dk,sampleEndedAt){let tk=todayKey();let yd=new Date();yd.setDate(yd.getDate()-1);let yk=dateKey(yd);let d=new Date(sampleEndedAt||(dk+'T12:00:00'));let dayName=d.toLocaleDateString(undefined,{weekday:'short'});let monthDay=d.toLocaleDateString(undefined,{month:'short',day:'numeric'});let fullDate=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});if(dk===tk)return{label:'Today',sub:fullDate,isRecent:true};if(dk===yk)return{label:'Yesterday',sub:fullDate,isRecent:true};return{label:dayName,sub:monthDay,isRecent:false}}
-function renderCategoryBreakdown(){let card=$('categoryBreakdownCard');if(!card)return;let totals=new Map();for(let s of sessions){let n=(s.name||'').trim();if(!n||n.toLowerCase()==='focus session')continue;totals.set(n,(totals.get(n)||0)+(Number(s.duration)||0))}if(totals.size===0){card.style.display='none';card.innerHTML='';return}card.style.display='block';let sorted=[...totals.entries()].sort((a,b)=>b[1]-a[1]);function fmtCatDuration(sec){let h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60);if(h===0)return `${m} ${m===1?'min':'mins'}`;if(m===0)return `${h} ${h===1?'hour':'hours'}`;return `${h}h ${m}m`}let chips=sorted.map(([name,sec])=>`<div class="cat-stat-chip"><span class="cat-stat-name">${esc(name)}</span><span class="cat-stat-dash">–</span><span class="cat-stat-time">${fmtCatDuration(sec)}</span></div>`).join('');card.innerHTML=`<div class="cat-breakdown-header"><span class="cat-breakdown-title">Focus by Topic</span><span class="chartsub" style="font-size:10px">${totals.size} ${totals.size===1?'topic':'topics'} tracked</span></div><div class="cat-chips-wrap">${chips}</div>`}
-function renderSessions(){renderCategoryBreakdown();let list=[...sessions].sort((a,b)=>b.endedAt-a.endedAt);$('sessionTotal').textContent=`${list.length} ${list.length===1?'session':'sessions'}`;if(!list.length){$('sessionList').innerHTML='<div class="empty">Your sessions will show up here.<br>Start a timer and make some progress.</div>'}else{let groups=new Map();for(let s of list){let dk=s.date||dateKey(new Date(s.endedAt));if(!groups.has(dk)){groups.set(dk,{date:dk,sessions:[],totalDuration:0,latestEndedAt:s.endedAt})}let g=groups.get(dk);g.sessions.push(s);g.totalDuration+=(Number(s.duration)||0)}$('sessionList').innerHTML=[...groups.values()].map(g=>{let f=friendlySessionDate(g.date,g.latestEndedAt);let countStr=`${g.sessions.length} ${g.sessions.length===1?'session':'sessions'}`;let totStr=fmtTime(g.totalDuration);let itemsHtml=g.sessions.map(s=>{let timeStr=new Date(s.endedAt).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});let hasName=s.name&&s.name.trim()&&s.name.trim().toLowerCase()!=='focus session';let nameHtml=hasName?`<div class="sessionname">${esc(s.name.trim())}</div>`:'';return `<div class="session-row"><div class="session-row-left"><span class="sessiondot"></span><div>${nameHtml}<div class="sessionmeta" style="${hasName?'':'margin-top:0'}">${timeStr}</div></div></div><span class="sessiontime-tag">${fmtTime(s.duration)}</span></div>`}).join('');return `<div class="date-card"><div class="date-card-header"><div class="date-card-title"><span class="date-chip ${f.isRecent?'recent':''}">${f.label}</span><span class="date-subtext">${f.sub}</span></div><div class="date-card-summary"><span class="date-total-time">${totStr}</span><span class="date-dot-sep">·</span><span class="date-total-count">${countStr}</span></div></div><div class="date-card-list">${itemsHtml}</div></div>`}).join('')}let w=startOfWeek(new Date()),days=Array.from({length:7},(_,i)=>{let d=new Date(w);d.setDate(d.getDate()+i);return d}),max=Math.max(1,...days.map(d=>daySeconds(dateKey(d))));$('weekBars').innerHTML=days.map(d=>{let sec=daySeconds(dateKey(d)),pct=sec?Math.max(4,sec/max*100):0;return `<div class="weekrow"><span class="weekday">${d.toLocaleDateString(undefined,{weekday:'short'})}</span><div class="barbg"><div class="barfill" style="width:${pct}%"></div></div><span class="weekamt">${sec?fmtTime(sec):'—'}</span></div>`}).join('')}
+let heatmapMode='nested',heatmapPeriod='all';
+function squarifyTreemap(items,x,y,w,h){
+if(!items.length||w<=0||h<=0)return[];
+let total=items.reduce((a,it)=>a+it.value,0);
+if(total<=0)return[];
+let normalized=items.map(it=>({...it,_area:(it.value/total)*w*h})).sort((a,b)=>b._area-a._area);
+let out=[];
+function worst(row,side){
+if(!row.length)return Infinity;
+let s=row.reduce((a,b)=>a+b._area,0),mx=row[0]._area,mn=row[row.length-1]._area;
+return Math.max((side*side*mx)/(s*s),(s*s)/(side*side*mn));
+}
+function layoutRow(row,rx,ry,rw,rh){
+let s=row.reduce((a,b)=>a+b._area,0);
+if(rw>=rh){
+let colW=s/rh,cy=ry;
+for(let it of row){let ih=it._area/colW;out.push({...it,x:rx,y:cy,w:colW,h:ih});cy+=ih;}
+return{x:rx+colW,y:ry,w:rw-colW,h:rh};
+}else{
+let rowH=s/rw,cx=rx;
+for(let it of row){let iw=it._area/rowH;out.push({...it,x:cx,y:ry,w:iw,h:rowH});cx+=iw;}
+return{x:rx,y:ry+rowH,w:rw,h:rh-rowH};
+}
+}
+function step(rem,rx,ry,rw,rh){
+let row=[],side=Math.min(rw,rh),i=0;
+while(i<rem.length){
+let next=rem[i],cand=[...row,next];
+if(!row.length||worst(cand,side)<=worst(row,side)){row=cand;i++;}
+else{
+let box=layoutRow(row,rx,ry,rw,rh);
+step(rem.slice(i),box.x,box.y,box.w,box.h);
+return;
+}
+}
+if(row.length)layoutRow(row,rx,ry,rw,rh);
+}
+step(normalized,x,y,w,h);
+return out;
+}
+function heatmapPalette(dark){
+return dark
+?['#1a2b1e','#233d29','#2e5539','#3d734e','#519467','#6cb584']
+:['#dce7d8','#bed6b8','#95bd8f','#699d68','#3d7b4f','#245c43'];
+}
+function heatmapColorForSec(sec,maxSec,dark){
+let pal=heatmapPalette(dark);
+if(maxSec<=0)return{bg:pal[0],fg:dark?'#d8ead8':'#1f2c20'};
+let ratio=Math.min(1,Math.max(0,sec/maxSec));
+let idx=Math.min(pal.length-1,Math.floor(Math.pow(ratio,0.68)*pal.length));
+let fg=dark?(idx>=4?'#0d1810':'#e2f0e2'):(idx>=3?'#ffffff':'#1a281c');
+return{bg:pal[idx],fg};
+}
+function openTopicDetailModal(topicName,topicSessions){
+let modal=$('hmDetailModalBg');if(!modal)return;
+let total=topicSessions.reduce((a,s)=>a+(Number(s.duration)||0),0);
+$('hmDetailTitle').textContent=topicName;
+$('hmDetailSub').textContent=`${fmtTime(total)} across ${topicSessions.length} ${topicSessions.length===1?'session':'sessions'}`;
+let sorted=[...topicSessions].sort((a,b)=>b.endedAt-a.endedAt);
+$('hmDetailList').innerHTML=sorted.map(s=>{
+let d=new Date(s.endedAt);
+let dateStr=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+let timeStr=d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+return `<div class="session-row"><div class="session-row-left"><span class="sessiondot"></span><div><div class="sessionname">${dateStr}</div><div class="sessionmeta">${timeStr}</div></div></div><span class="sessiontime-tag">${fmtTime(s.duration)}</span></div>`;
+}).join('');
+modal.classList.add('show');
+setTimeout(()=>{if(window.reportHeaderLayout)window.reportHeaderLayout()},50);
+}
+function closeTopicDetailModal(){
+let modal=$('hmDetailModalBg');if(!modal)return;
+modal.classList.remove('show');
+setTimeout(()=>{if(window.reportHeaderLayout)window.reportHeaderLayout()},50);
+}
+function renderSessions(){
+let now=new Date(),tk=todayKey(),w=startOfWeek(now),we=new Date(w);we.setDate(we.getDate()+7);
+let mk=`${now.getFullYear()}-${pad(now.getMonth()+1)}`;
+let filtered=sessions.filter(s=>{
+if((Number(s.duration)||0)<=0)return false;
+if(heatmapPeriod==='today')return s.date===tk;
+if(heatmapPeriod==='week'){let d=new Date((s.date||'')+'T00:00:00');return d>=w&&d<we;}
+if(heatmapPeriod==='month')return (s.date||'').startsWith(mk);
+return true;
+});
+$('sessionTotal').textContent=`${filtered.length} ${filtered.length===1?'session':'sessions'}`;
+let dark=document.body.classList.contains('dark');
+let pal=heatmapPalette(dark);
+if($('hmLegendBar'))$('hmLegendBar').innerHTML=pal.map(c=>`<span class="hm-legend-seg" style="background:${c}"></span>`).join('');
+let container=$('heatmapContainer');if(!container)return;
+if(!filtered.length){
+container.innerHTML='<div class="empty" style="padding:180px 20px">No focus sessions in this period.<br>Start a timer to populate your focus heatmap.</div>';
+if($('heatmapSummary'))$('heatmapSummary').textContent='';
+return;
+}
+let totalSec=filtered.reduce((a,s)=>a+(Number(s.duration)||0),0);
+let topicMap=new Map();
+for(let s of filtered){
+let raw=(s.name||'').trim();
+let tName=(raw&&raw.toLowerCase()!=='focus session')?raw:'Focus session';
+let k=tName.toLowerCase();
+if(!topicMap.has(k))topicMap.set(k,{name:tName,value:0,sessions:[]});
+let g=topicMap.get(k);
+g.value+=(Number(s.duration)||0);
+g.sessions.push(s);
+}
+let topics=[...topicMap.values()];
+if($('heatmapSummary'))$('heatmapSummary').textContent=`${fmtTime(totalSec)} total · ${topics.length} ${topics.length===1?'topic':'topics'}`;
+let rect=container.getBoundingClientRect();
+let W=rect.width>0?rect.width:Math.max(320,container.parentElement?.clientWidth?container.parentElement.clientWidth-48:960);
+let H=rect.height>0?rect.height:520;
+let padPx=4,inW=Math.max(100,W-padPx*2),inH=Math.max(100,H-padPx*2);
+let tt=$('chartTooltip');
+if(heatmapMode==='topics'){
+let maxTopicSec=Math.max(...topics.map(t=>t.value),1);
+let layout=squarifyTreemap(topics,padPx,padPx,inW,inH);
+container.innerHTML=layout.map((t,idx)=>{
+let clr=heatmapColorForSec(t.value,maxTopicSec,dark);
+let pct=Math.max(1,Math.round((t.value/totalSec)*100));
+let showTitle=t.w>=54&&t.h>=34;
+let showSub=t.w>=68&&t.h>=50;
+let fSize=Math.min(22,Math.max(11,Math.round(Math.min(t.w,t.h)/6.5)));
+return `<div class="hm-tile" data-tidx="${idx}" style="left:${t.x.toFixed(1)}px;top:${t.y.toFixed(1)}px;width:${t.w.toFixed(1)}px;height:${t.h.toFixed(1)}px;background:${clr.bg};color:${clr.fg}">${showTitle?`<div class="hm-tile-title" style="font-size:${fSize}px">${esc(t.name)}</div>`:''}${showSub?`<div class="hm-tile-sub" style="font-size:${Math.max(10,fSize-4)}px">${fmtTime(t.value)} · ${pct}%</div>`:''}</div>`;
+}).join('');
+container.querySelectorAll('.hm-tile').forEach(el=>{
+let t=layout[Number(el.dataset.tidx)];
+let pct=Math.max(1,Math.round((t.value/totalSec)*100));
+el.onclick=()=>openTopicDetailModal(t.name,t.sessions);
+el.onmouseenter=e=>{
+if(!tt)return;
+let tx=e.clientX+16,ty=e.clientY-20;
+if(tx+180>window.innerWidth)tx=e.clientX-186;if(ty<8)ty=8;
+tt.style.left=tx+'px';tt.style.top=ty+'px';
+tt.innerHTML=`<div class="tt-date">Topic · ${pct}% of period</div><div class="tt-val">${fmtTime(t.value)}</div><div class="tt-sessions">${esc(t.name)} · ${t.sessions.length} ${t.sessions.length===1?'session':'sessions'}</div>`;
+tt.classList.add('show');
+};
+el.onmousemove=e=>{if(!tt)return;let tx=e.clientX+16,ty=e.clientY-20;if(tx+180>window.innerWidth)tx=e.clientX-186;if(ty<8)ty=8;tt.style.left=tx+'px';tt.style.top=ty+'px';};
+el.onmouseleave=()=>{if(tt)tt.classList.remove('show');};
+});
+return;
+}
+let maxSessSec=Math.max(...filtered.map(s=>Number(s.duration)||0),1);
+let groupBoxes=squarifyTreemap(topics,padPx,padPx,inW,inH);
+let html='',tileLookup=[];
+groupBoxes.forEach((g,gIdx)=>{
+let showHdr=g.w>=70&&g.h>=42;
+let hdrH=showHdr?22:0;
+let innerH=Math.max(0,g.h-hdrH);
+let sItems=g.sessions.map(s=>({value:Number(s.duration)||0,session:s}));
+let tiles=squarifyTreemap(sItems,0,0,g.w,innerH);
+let tilesHtml=tiles.map(t=>{
+let tIdx=tileLookup.length;
+tileLookup.push({topic:g,session:t.session});
+let clr=heatmapColorForSec(t.value,maxSessSec,dark);
+let showTitle=t.w>=46&&t.h>=26;
+let showSub=t.w>=68&&t.h>=42;
+let fSize=Math.min(16,Math.max(10,Math.round(Math.min(t.w,t.h)/5.2)));
+let dStr=new Date(t.session.endedAt).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+return `<div class="hm-tile" data-idx="${tIdx}" style="left:${t.x.toFixed(1)}px;top:${(t.y+hdrH).toFixed(1)}px;width:${t.w.toFixed(1)}px;height:${t.h.toFixed(1)}px;background:${clr.bg};color:${clr.fg}">${showTitle?`<div class="hm-tile-title" style="font-size:${fSize}px">${fmtTime(t.value)}</div>`:''}${showSub?`<div class="hm-tile-sub" style="font-size:10px">${dStr}</div>`:''}</div>`;
+}).join('');
+html+=`<div class="hm-group" style="left:${g.x.toFixed(1)}px;top:${g.y.toFixed(1)}px;width:${g.w.toFixed(1)}px;height:${g.h.toFixed(1)}px">${showHdr?`<div class="hm-group-hdr" data-gidx="${gIdx}"><span class="hm-group-name">${esc(g.name)} ›</span>${g.w>=125?`<span class="hm-group-meta">${fmtTime(g.value)}</span>`:''}</div>`:''}${tilesHtml}</div>`;
+});
+container.innerHTML=html;
+container.querySelectorAll('.hm-group-hdr').forEach(hdr=>{
+let g=groupBoxes[Number(hdr.dataset.gidx)];
+hdr.onclick=()=>openTopicDetailModal(g.name,g.sessions);
+});
+container.querySelectorAll('.hm-tile').forEach(el=>{
+let item=tileLookup[Number(el.dataset.idx)];
+let s=item.session,t=item.topic;
+let d=new Date(s.endedAt);
+let dateStr=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+let timeStr=d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+el.onclick=()=>openTopicDetailModal(t.name,t.sessions);
+el.onmouseenter=e=>{
+if(!tt)return;
+let tx=e.clientX+16,ty=e.clientY-20;
+if(tx+180>window.innerWidth)tx=e.clientX-186;if(ty<8)ty=8;
+tt.style.left=tx+'px';tt.style.top=ty+'px';
+tt.innerHTML=`<div class="tt-date">${dateStr} · ${timeStr}</div><div class="tt-val">${fmtTime(s.duration)}</div><div class="tt-sessions">${esc(t.name)} · ${fmtTime(t.value)} total</div>`;
+tt.classList.add('show');
+};
+el.onmousemove=e=>{if(!tt)return;let tx=e.clientX+16,ty=e.clientY-20;if(tx+180>window.innerWidth)tx=e.clientX-186;if(ty<8)ty=8;tt.style.left=tx+'px';tt.style.top=ty+'px';};
+el.onmouseleave=()=>{if(tt)tt.classList.remove('show');};
+});
+}
 function renderChart(){let now=new Date(),labels=[],vals=[],dates=[];if(period==='week'){let w=startOfWeek(now);for(let i=0;i<7;i++){let d=new Date(w);d.setDate(w.getDate()+i);let dk=dateKey(d);labels.push(d.toLocaleDateString(undefined,{weekday:'short'}));vals.push(daySeconds(dk)/60);dates.push(dk)}$('chartTitle').textContent='Your week, in focus';$('chartSub').textContent='A little progress, every day.'}else if(period==='month'){let y=now.getFullYear(),m=now.getMonth(),n=new Date(y,m+1,0).getDate();for(let i=0;i<n;i++){let d=new Date(y,m,i+1);let dk=dateKey(d);labels.push(i%5===0||i===n-1?String(i+1):'');vals.push(daySeconds(dk)/60);dates.push(dk)}$('chartTitle').textContent=now.toLocaleDateString(undefined,{month:'long'})+' in focus';$('chartSub').textContent='Your daily focus time this month.'}else if(period==='lastMonth'){let y=now.getFullYear(),m=now.getMonth();let pm=m===0?11:m-1,py=m===0?y-1:y;let n=new Date(py,pm+1,0).getDate();for(let i=0;i<n;i++){let d=new Date(py,pm,i+1);let dk=dateKey(d);labels.push(i%5===0||i===n-1?String(i+1):'');vals.push(daySeconds(dk)/60);dates.push(dk)}let pmName=new Date(py,pm,1).toLocaleDateString(undefined,{month:'long'});$('chartTitle').textContent=`${pmName} in focus (Last month)`;$('chartSub').textContent=`Your daily focus time across ${pmName}.`}else if(period==='all'){if(!sessions||sessions.length===0){for(let i=6;i>=0;i--){let d=new Date(now);d.setDate(now.getDate()-i);let dk=dateKey(d);labels.push(d.toLocaleDateString(undefined,{weekday:'short'}));vals.push(0);dates.push(dk)}$('chartTitle').textContent='All-time focus progression';$('chartSub').textContent='Start focusing to build your momentum over time.'}else{let sortedDks=sessions.map(s=>s.date).filter(Boolean).sort();let earliestDk=sortedDks[0]||todayKey();let todayDk=todayKey();let startD=new Date(earliestDk+'T00:00:00');let endD=new Date(todayDk+'T00:00:00');let diffDays=Math.max(7,Math.round((endD-startD)/(86400000))+1);if(diffDays<7){startD.setDate(endD.getDate()-6);diffDays=7}let labelInterval=Math.max(1,Math.ceil(diffDays/6));for(let i=0;i<diffDays;i++){let d=new Date(startD);d.setDate(startD.getDate()+i);let dk=dateKey(d);dates.push(dk);vals.push(daySeconds(dk)/60);let isKeyLabel=(i===0||i===diffDays-1||i%labelInterval===0);labels.push(isKeyLabel?d.toLocaleDateString(undefined,{month:'short',day:'numeric'}):'')}let totalAllSec=sessions.reduce((acc,s)=>acc+(Number(s.duration)||0),0);$('chartTitle').textContent='All-time focus progression';$('chartSub').textContent=`${fmtTime(totalAllSec)} total focused time across ${sessions.length} ${sessions.length===1?'session':'sessions'}.`}}
 let dark=document.body.classList.contains('dark');
 let svg=$('chartSvg');
@@ -192,7 +404,7 @@ svg.innerHTML=`<defs><linearGradient id="ag" x1="0" x2="0" y1="0" y2="1"><stop o
 $('chartLabels').innerHTML=period==='week'?labels.map(x=>`<span>${x}</span>`).join(''):labels.map(x=>`<span>${x}</span>`).join('');
 chartMeta={pts,vals,dates,W,L,T,innerH,step,zeroY};}
 function render(){initDates();renderStats();renderSessions();renderChart();renderTrends();renderDaytimeFocus()}
-const tabOrder=['overview','sessions','insights','trends'];let currentViewName='overview';let isSwitchingView=false;function updateNavIndicator(){const activeBtn=document.querySelector('.nav button.active');const indicator=$('navIndicator');if(!activeBtn||!indicator)return;indicator.style.transform=`translateX(${activeBtn.offsetLeft}px)`;indicator.style.width=`${activeBtn.offsetWidth}px`}function switchView(name){if(name===currentViewName||isSwitchingView)return;const prevName=currentViewName;currentViewName=name;document.querySelectorAll(".nav [data-view]").forEach(b=>{let selected=b.dataset.view===name;b.classList.toggle("active",selected);b.setAttribute("aria-selected",String(selected))});updateNavIndicator();const prevView=$(prevName+"View");const targetView=$(name+"View");if(prevView&&targetView){isSwitchingView=true;prevView.classList.add("view-exiting");prevView.classList.remove("view-entering");setTimeout(()=>{prevView.classList.remove("active","view-exiting");targetView.classList.add("active","view-entering");if(name==='insights'){renderChart();renderDaytimeFocus()}if(name==='trends')renderTrends();if(window.reportHeaderLayout)window.reportHeaderLayout();setTimeout(()=>{targetView.classList.remove("view-entering");isSwitchingView=false},220)},110)}else if(targetView){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active","view-exiting","view-entering"));targetView.classList.add("active","view-entering");if(name==='insights'){setTimeout(renderChart,10);setTimeout(renderDaytimeFocus,10)}if(name==='trends')setTimeout(renderTrends,10)}if(window.scrollY>40){window.scrollTo({top:0,behavior:"smooth"})}}
+const tabOrder=['overview','sessions','insights','trends'];let currentViewName='overview';let isSwitchingView=false;function updateNavIndicator(){const activeBtn=document.querySelector('.nav button.active');const indicator=$('navIndicator');if(!activeBtn||!indicator)return;indicator.style.transform=`translateX(${activeBtn.offsetLeft}px)`;indicator.style.width=`${activeBtn.offsetWidth}px`}function switchView(name){if(name===currentViewName||isSwitchingView)return;const prevName=currentViewName;currentViewName=name;document.querySelectorAll(".nav [data-view]").forEach(b=>{let selected=b.dataset.view===name;b.classList.toggle("active",selected);b.setAttribute("aria-selected",String(selected))});updateNavIndicator();const prevView=$(prevName+"View");const targetView=$(name+"View");if(prevView&&targetView){isSwitchingView=true;prevView.classList.add("view-exiting");prevView.classList.remove("view-entering");setTimeout(()=>{prevView.classList.remove("active","view-exiting");targetView.classList.add("active","view-entering");if(name==='sessions')renderSessions();if(name==='insights'){renderChart();renderDaytimeFocus()}if(name==='trends')renderTrends();if(window.reportHeaderLayout)window.reportHeaderLayout();setTimeout(()=>{targetView.classList.remove("view-entering");isSwitchingView=false},220)},110)}else if(targetView){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active","view-exiting","view-entering"));targetView.classList.add("active","view-entering");if(name==='sessions')setTimeout(renderSessions,10);if(name==='insights'){setTimeout(renderChart,10);setTimeout(renderDaytimeFocus,10)}if(name==='trends')setTimeout(renderTrends,10)}if(window.scrollY>40){window.scrollTo({top:0,behavior:"smooth"})}}
 function setTimerDisplay(){updateCustomOptionLabel();if(typeof syncIntentDurationUI==='function')syncIntentDurationUI();if(!timer){let totalSec=getDurationMins()*60;$('clock').textContent=fmtClock(totalSec);$('clock').classList.toggle('has-hours',totalSec>=3600);$('resetBtn').textContent='Reset';$('clock').classList.remove('running');$('timerStatus').textContent='READY WHEN YOU ARE';$('timerLabel').textContent='A fresh start, whenever you’re ready';$('timerHint').textContent='Choose what to focus on, then settle into your work.';$('startBtn').innerHTML='<span>▶</span> Start focusing';$('startBtn').classList.remove('stop');$('duration').disabled=false;updateStatusBarUI();syncStatusBar();return}let left=timer.running?Math.max(0,Math.ceil((timer.endsAt-Date.now())/1000)):timer.remaining;$('clock').classList.toggle('has-hours',left>=3600);$('resetBtn').textContent='Finish & save';$('clock').textContent=fmtClock(left);$('clock').classList.add('running');$('timerStatus').textContent=timer.running?'IN FOCUS':'PAUSED';$('timerLabel').textContent=timer.name||'Focus session';$('timerHint').textContent=timer.running?'You’re doing great. Stay with it.':'Paused · pick up where you left off.';$('startBtn').innerHTML=timer.running?'<span>Ⅱ</span> Pause session':'<span>▶</span> Resume session';$('startBtn').classList.toggle('stop',timer.running);$('duration').disabled=true;updateStatusBarUI();syncStatusBar()}
 const statusBarKey='stilltime.statusbar.v1';let statusBarEnabled=localStorage.getItem(statusBarKey)!=='false';let lastStatusBarMsg='';
 function updateStatusBarUI(){let btn=$('statusBarToggle');if(!btn)return;btn.style.display=timer?'inline-flex':'none';btn.classList.toggle('active',statusBarEnabled);let lbl=btn.querySelector('.notif-pill-label');if(lbl)lbl.textContent=statusBarEnabled?'Status bar: ON':'Status bar: OFF';btn.title=statusBarEnabled?'Timer in macOS status bar: ON (Click to hide)':'Timer in macOS status bar: OFF (Click to show)'}
@@ -390,7 +602,8 @@ let slicesHtml = '';
 
 if(sortedCards.length === 1){
 let color = sortedCards[0].color;
-slicesHtml = `<circle class="pie-slice" data-idx="0" cx="${cx}" cy="${cy}" r="${(R+r0)/2}" fill="none" stroke="${color}" stroke-width="${R-r0}"/>`;
+let d = `M ${cx} ${cy - R} A ${R} ${R} 0 1 1 ${cx} ${cy + R} A ${R} ${R} 0 1 1 ${cx} ${cy - R} Z M ${cx} ${cy - r0} A ${r0} ${r0} 0 1 0 ${cx} ${cy + r0} A ${r0} ${r0} 0 1 0 ${cx} ${cy - r0} Z`;
+slicesHtml = `<path class="pie-slice" data-idx="0" d="${d}" fill="${color}" fill-rule="evenodd"/>`;
 } else {
 sortedCards.forEach((c, idx) => {
 let color = c.color;
@@ -1089,11 +1302,16 @@ applyTemplate(newTpl.id);
 toast(`Created routine: "${name}" (${fmtTime(totalSec)}).`);
 };
 
-window.addEventListener('resize',()=>{if($('insightsView')?.classList.contains('active'))renderChart();if($('trendsView')?.classList.contains('active'))renderTrends();});
+window.addEventListener('resize',()=>{if($('sessionsView')?.classList.contains('active'))renderSessions();if($('insightsView')?.classList.contains('active'))renderChart();if($('trendsView')?.classList.contains('active'))renderTrends();});
+document.querySelectorAll('#heatmapModeSeg button').forEach(b=>{b.onclick=()=>{heatmapMode=b.dataset.hmode;document.querySelectorAll('#heatmapModeSeg button').forEach(x=>x.classList.toggle('sel',x===b));renderSessions();}});
+document.querySelectorAll('#heatmapPeriodSeg button').forEach(b=>{b.onclick=()=>{heatmapPeriod=b.dataset.hperiod;document.querySelectorAll('#heatmapPeriodSeg button').forEach(x=>x.classList.toggle('sel',x===b));renderSessions();}});
+if($('closeHmDetail'))$('closeHmDetail').onclick=closeTopicDetailModal;
+if($('doneHmDetail'))$('doneHmDetail').onclick=closeTopicDetailModal;
+if($('hmDetailModalBg'))$('hmDetailModalBg').onclick=e=>{if(e.target===$('hmDetailModalBg'))closeTopicDetailModal()};
 document.querySelectorAll('.telemetry-seg button').forEach(b=>{b.onclick=()=>{trendsPeriod=b.dataset.tperiod;document.querySelectorAll('.telemetry-seg button').forEach(x=>x.classList.toggle('sel',x===b));renderTrends();}});
 document.querySelectorAll('.trends-card-seg button').forEach(b=>{b.onclick=()=>{trendsCardPeriod=b.dataset.cperiod;document.querySelectorAll('.trends-card-seg button').forEach(x=>x.classList.toggle('sel',x===b));renderTrendsCardBreakdown();}});
 let lastRenderedDateKey=todayKey();render();updateCustomOptionLabel();updateNotificationUI();if(notificationsEnabled&&window.webkit?.messageHandlers?.notify){window.webkit.messageHandlers.notify.postMessage({action:'requestPermission'})}setTimerDisplay();updateNavIndicator();window.addEventListener('resize',updateNavIndicator);initChartHover();renderTemplates();setInterval(()=>{let curDk=todayKey();if(curDk!==lastRenderedDateKey){lastRenderedDateKey=curDk;render()}else if(!timer){initDates();renderStats()}},30000);
-const themeKey='stilltime.theme.v1';function applyTheme(dark){document.body.classList.toggle('dark',dark);$('themeBtn').textContent=dark?'☀':'🌙';$('themeBtn').title=dark?'Switch to light mode':'Switch to dark mode';if($('insightsView')?.classList.contains('active')){renderChart();renderDaytimeFocus()}if($('trendsView')?.classList.contains('active')){renderTrends()}}let darkMode=localStorage.getItem(themeKey)==='dark'||(localStorage.getItem(themeKey)===null&&window.matchMedia('(prefers-color-scheme:dark)').matches);applyTheme(darkMode);let themeAngle=0;function toggleTheme(){themeAngle+=360;$('themeBtn').style.transform=`rotate(${themeAngle}deg)`;const nextMode=!darkMode;if(document.startViewTransition){document.startViewTransition(()=>{darkMode=nextMode;applyTheme(darkMode);localStorage.setItem(themeKey,darkMode?'dark':'light');setTimeout(reportHeaderLayout,50)})}else{darkMode=nextMode;applyTheme(darkMode);localStorage.setItem(themeKey,darkMode?'dark':'light');setTimeout(reportHeaderLayout,50)}}$('themeBtn').onclick=toggleTheme;window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{if(!localStorage.getItem(themeKey)){if(document.startViewTransition){document.startViewTransition(()=>{darkMode=e.matches;applyTheme(darkMode)})}else{darkMode=e.matches;applyTheme(darkMode)}}});
-window.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('focusIntentModalBg')?.classList.contains('show'))closeFocusIntentModal();if($('modalBg')?.classList.contains('show'))closeCustomModal();if($('templateModalBg')?.classList.contains('show'))closeTemplateModal()}});
+const themeKey='stilltime.theme.v1';function applyTheme(dark){document.body.classList.toggle('dark',dark);$('themeBtn').textContent=dark?'☀':'🌙';$('themeBtn').title=dark?'Switch to light mode':'Switch to dark mode';if($('sessionsView')?.classList.contains('active')){renderSessions()}if($('insightsView')?.classList.contains('active')){renderChart();renderDaytimeFocus()}if($('trendsView')?.classList.contains('active')){renderTrends()}}let darkMode=localStorage.getItem(themeKey)==='dark'||(localStorage.getItem(themeKey)===null&&window.matchMedia('(prefers-color-scheme:dark)').matches);applyTheme(darkMode);let themeAngle=0;function toggleTheme(){themeAngle+=360;$('themeBtn').style.transform=`rotate(${themeAngle}deg)`;const nextMode=!darkMode;if(document.startViewTransition){document.startViewTransition(()=>{darkMode=nextMode;applyTheme(darkMode);localStorage.setItem(themeKey,darkMode?'dark':'light');setTimeout(reportHeaderLayout,50)})}else{darkMode=nextMode;applyTheme(darkMode);localStorage.setItem(themeKey,darkMode?'dark':'light');setTimeout(reportHeaderLayout,50)}}$('themeBtn').onclick=toggleTheme;window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{if(!localStorage.getItem(themeKey)){if(document.startViewTransition){document.startViewTransition(()=>{darkMode=e.matches;applyTheme(darkMode)})}else{darkMode=e.matches;applyTheme(darkMode)}}});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('focusIntentModalBg')?.classList.contains('show'))closeFocusIntentModal();if($('modalBg')?.classList.contains('show'))closeCustomModal();if($('templateModalBg')?.classList.contains('show'))closeTemplateModal();if($('hmDetailModalBg')?.classList.contains('show'))closeTopicDetailModal()}});
 function reportHeaderLayout(){const modalOpen=!!document.querySelector('.modalbg.show');if(modalOpen){window.webkit?.messageHandlers?.dragLayout?.postMessage({height:0,buttons:[]});return}const topbar=document.querySelector('.topbar');if(!topbar)return;const tbRect=topbar.getBoundingClientRect();const interactiveElements=topbar.querySelectorAll('.nav,.nav button,#themeBtn,#notifBtn,a,input,select');const rects=[];interactiveElements.forEach(b=>{const r=b.getBoundingClientRect();if(r.width>0&&r.height>0){rects.push({x:r.left,y:r.top,width:r.width,height:r.height})}});window.webkit?.messageHandlers?.dragLayout?.postMessage({height:Math.ceil(tbRect.bottom),buttons:rects})}window.reportHeaderLayout=reportHeaderLayout;window.addEventListener('resize',reportHeaderLayout);window.addEventListener('scroll',reportHeaderLayout);document.addEventListener('DOMContentLoaded',reportHeaderLayout);const headerObs=new MutationObserver(reportHeaderLayout);headerObs.observe(document.body,{attributes:true,childList:true,subtree:true,attributeFilter:['class','style']});setTimeout(reportHeaderLayout,60);setTimeout(reportHeaderLayout,300);
 </script></body></html>

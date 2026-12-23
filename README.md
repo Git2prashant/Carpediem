@@ -5,6 +5,7 @@ A local-first focus timer and session analytics app available as both a **zero-d
 ---
 
 ## Features
+
 ### Overview & Focus Timer
 ![Overview](assets/Overview.png)
 * **Flexible Focus Sessions**: Quick presets (`15m`, `25m`, `30m`, `45m`, `60m`) or custom hours/minutes.
@@ -12,7 +13,7 @@ A local-first focus timer and session analytics app available as both a **zero-d
 * **Today & Weekly Stats**: Live tracking of focused time today, completed session count, weekly total, and daily average.
 
 ### Sessions — Focus Heatmap
-![Heatmap](assets/Heatmap.png)
+![Sessions Heatmap](assets/Heatmap.png)
 * **Squarified Treemap Visualization**: Every topic and session is sized proportionally to the time invested.
 * **Two View Modes**:
   * **Topics & Sessions**: Nested treemap grouping sessions inside their topic blocks.

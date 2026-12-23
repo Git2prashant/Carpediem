@@ -4,7 +4,6 @@ A local-first focus timer and session analytics app available as both a **zero-d
 
 ---
 
-## Features
 
 ### Overview & Focus Timer
 ![Overview](assets/Overview.png)
